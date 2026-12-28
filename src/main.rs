@@ -19,8 +19,11 @@ use std::{net::SocketAddr, sync::Arc, time::Duration};
 use tokio::net::TcpListener;
 use tower_http::{cors::CorsLayer, trace::TraceLayer};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
-use x402_axum::{PriceTag, X402Middleware};
+use x402_axum::{PriceTag, X402Middleware, facilitator_client::FacilitatorClient};
 use x402_rs::network::{Network, USDCDeployment};
+
+/// Also covers `/settle`, which waits on-chain: too short and a payer is charged without getting a link.
+const X402_FACILITATOR_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// The `endpoint` label given to a request that matched no route.
 ///
@@ -191,8 +194,10 @@ async fn main() -> anyhow::Result<()> {
             "x402 payment endpoint enabled"
         );
 
-        let x402 = X402Middleware::try_from(args.x402_facilitator_url.as_str())
-            .expect("Failed to create x402 middleware");
+        let facilitator = FacilitatorClient::try_from(args.x402_facilitator_url.as_str())
+            .expect("Failed to create x402 facilitator client")
+            .with_timeout(X402_FACILITATOR_TIMEOUT);
+        let x402 = X402Middleware::new(facilitator);
 
         // Parse merchant wallet address
         let merchant_address: x402_rs::types::EvmAddress = merchant_wallet
