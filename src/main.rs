@@ -22,8 +22,9 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 use x402_axum::{PriceTag, X402Middleware, facilitator_client::FacilitatorClient};
 use x402_rs::network::{Network, USDCDeployment};
 
-/// Also covers `/settle`, which waits on-chain: too short and a payer is charged without getting a link.
-const X402_FACILITATOR_TIMEOUT: Duration = Duration::from_secs(30);
+/// Must exceed the facilitator's own receipt timeout (x402-rs default: 30s) plus its checks,
+/// or a payer can be charged without getting a link.
+const X402_FACILITATOR_TIMEOUT: Duration = Duration::from_secs(90);
 
 /// The `endpoint` label given to a request that matched no route.
 ///
