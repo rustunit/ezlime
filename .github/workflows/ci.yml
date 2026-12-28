@@ -2,6 +2,9 @@ name: ci
 
 on:
   pull_request:
+  # PRs can only reuse caches from main, so build one there
+  push:
+    branches: ["main"]
 
 permissions:
   contents: read
