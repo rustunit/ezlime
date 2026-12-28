@@ -14,7 +14,7 @@ Add this to your `Cargo.toml`:
 ezlime-rs = "0.3"
 ```
 
-TLS uses rustls by default (feature `rustls-tls`). To use another backend, disable the default features and enable it on `reqwest` 0.12 yourself:
+TLS uses rustls by default (feature `rustls-tls`). To use another backend, disable the default features and enable it on `reqwest` yourself (0.11 and 0.12 are supported, use the version in your `Cargo.lock`):
 
 ```toml
 [dependencies]

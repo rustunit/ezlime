@@ -15,7 +15,8 @@ default = ["rustls-tls"]
 rustls-tls = ["reqwest/rustls-tls"]
 
 [dependencies]
-reqwest = { version = "0.12", default-features = false, features = ["http2", "json"] }
+# 0.11 and 0.12 both work: lets users avoid a duplicate reqwest
+reqwest = { version = ">=0.11, <0.13", default-features = false, features = ["json"] }
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0.17"
 
