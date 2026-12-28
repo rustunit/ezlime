@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: leafwing-studios/cargo-cache@v2
+        with:
+          sweep-cache: true
+
+      - name: Install pq
+        run: sudo apt-get update; sudo apt-get install -y --no-install-recommends libpq-dev
+
+      - name: Test
+        run: cargo t
+
+      - name: Lint
+        run: cargo clippy
+
+      - name: Build
+        run: |
+          cargo build --release
+          mkdir linux_bin
+          cp target/release/ezlime linux_bin/server
+
+      - name: Docker build
+        run: docker build .
