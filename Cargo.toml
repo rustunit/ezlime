@@ -19,9 +19,9 @@ base62 = "2.2.3"
 base64 = "0.22"
 chrono = "0.4.42"
 clap = { version = "4.5.52", features = ["derive", "env"] }
-deadpool = "0.12.3"
+deadpool = "0.13"
 diesel = { version = "2.3.0", features = ["postgres", "chrono"] }
-diesel-async = { version = "0.7", features = ["postgres", "deadpool"] }
+diesel-async = { version = "0.10", features = ["postgres", "deadpool"] }
 diesel_migrations = { version = "2.3.0", features = ["postgres"] }
 ezlime-rs = { path = "./ezlime-rs" }
 futures-util = "0.3.31"
@@ -48,8 +48,8 @@ vergen-gitcl = "1.0"
 
 [dev-dependencies]
 mockall = "0.13.1"
-testcontainers = "0.25"
-testcontainers-modules = { version = "0.13", features = ["postgres"] }
+testcontainers = "0.29"
+testcontainers-modules = { version = "0.16", features = ["postgres"] }
 
 [profile.release]
 debug = true  # Include debug info in release builds
