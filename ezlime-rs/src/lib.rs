@@ -97,7 +97,7 @@ pub enum EzlimeApiError {
     /// An error occurred during API configuration (e.g., invalid URL parsing).
     #[error("Configuration error: {0}")]
     ConfigurationError(String),
-    /// An error occurred while sending the HTTP request or receiving the response.
+    /// The HTTP request failed or the API responded with an error status (e.g. 401 for an invalid key).
     #[error("Request error: {0}")]
     RequestError(String),
     /// An error occurred while deserializing the API response.
@@ -167,7 +167,7 @@ impl EzlimeApi {
     ///
     /// This function will return an error if:
     /// - The API endpoint URL is invalid (`ConfigurationError`)
-    /// - The HTTP request fails (`RequestError`)
+    /// - The HTTP request fails or returns an error status (`RequestError`)
     /// - The response cannot be deserialized (`DeserializationError`)
     ///
     /// # Example
@@ -195,11 +195,44 @@ impl EzlimeApi {
             })
             .send()
             .await
+            .and_then(reqwest::Response::error_for_status)
             .map_err(|e| EzlimeApiError::RequestError(e.to_string()))?
             .json::<CreatedLinkResponse>()
             .await
             .map_err(|e| EzlimeApiError::DeserializationError(e.to_string()))?;
 
         Ok(resp.shortened_url)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{
+        io::{Read, Write},
+        net::TcpListener,
+    };
+
+    #[tokio::test]
+    async fn error_status_is_a_request_error() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let _ = stream.read(&mut [0; 4096]).unwrap();
+            stream
+                .write_all(
+                    b"HTTP/1.1 401 Unauthorized\r\ncontent-length: 0\r\nconnection: close\r\n\r\n",
+                )
+                .unwrap();
+        });
+
+        let result = EzlimeApi::new("invalid".into())
+            .with_url(&url)
+            .create_short_url("https://example.com")
+            .await;
+        server.join().unwrap();
+
+        assert!(matches!(result, Err(EzlimeApiError::RequestError(e)) if e.contains("401")));
     }
 }

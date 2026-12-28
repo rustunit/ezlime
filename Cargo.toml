@@ -1,3 +1,6 @@
+[workspace]
+members = ["ezlime-rs"]
+
 [package]
 name = "ezlime"
 version = "0.1.0"

@@ -11,7 +11,15 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-ezlime-rs = "0.1"
+ezlime-rs = "0.3"
+```
+
+TLS uses rustls by default (feature `rustls-tls`). To use another backend, disable the default features and enable it on `reqwest` 0.12 yourself:
+
+```toml
+[dependencies]
+ezlime-rs = { version = "0.3", default-features = false }
+reqwest = { version = "0.12", default-features = false, features = ["native-tls"] }
 ```
 
 ## Getting an API Key
